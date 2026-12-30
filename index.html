@@ -1,11 +1,5 @@
 <!doctype html>
 <html lang="ja">
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TTQWBZDV"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>西遊記 v1.47</title>
@@ -326,7 +320,7 @@ function boBuild(){const g=BO.g=new THREE.Group();g.scale.setScalar(1.6);G3.add(
   const fx=boGlow('#ff7a10',1);fx.visible=false;G3.add(fx);BO.ms.push({red:i>=BO_N,lost:0,fuse:0,big:1,dur:5,head:new THREE.Vector3(),fx,fxT:0,o,tg,pos,col,hist:[],p:new THREE.Vector3(),v:new THREE.Vector3(),side:new THREE.Vector3(),life:0,age:0,acc:0,ph:0});
   if(i>=BO_N)for(let k=0;k<BO_T*2;k++)col.set([.45,.1,.85],k*4)} // 赤いロボの煙は紫
  rbBuild()}
-function boReset(){if(!BO.g)boBuild();rbReset();duReset();for(const q of BO.pt||[]){q.t=0;q.sp.visible=false}BO.st='move';BO.t=4;BO.fresh=true;BO.prevC=null;BO.orbit=false;BO.away=0;BO.force=false;BO.hornT=null;if(BO.dome)BO.dome.visible=false;for(const m of BO.ms){m.hornHit=false;if(m.lostFx)m.lostFx.visible=false}BO.g.visible=true;for(const m of BO.ms){m.tgt=null;if(m.mk)m.mk.visible=false;m.life=0;m.fxT=0;m.o.visible=m.fx.visible=false;m.hist.length=0;m.tg.setDrawRange(0,0)}}
+function boReset(){if(!BO.g)boBuild();rbReset();duReset();grReset();for(const q of BO.pt||[]){q.t=0;q.sp.visible=false}BO.st='move';BO.t=4;BO.fresh=true;BO.prevC=null;BO.orbit=false;BO.away=0;BO.force=false;BO.hornT=null;if(BO.dome)BO.dome.visible=false;for(const m of BO.ms){m.hornHit=false;if(m.lostFx)m.lostFx.visible=false}BO.g.visible=true;for(const m of BO.ms){m.tgt=null;if(m.mk)m.mk.visible=false;m.life=0;m.fxT=0;m.o.visible=m.fx.visible=false;m.hist.length=0;m.tg.setDrawRange(0,0)}}
 // 被弾演出: 車の爆炎・画面の揺れ・赤い閃光・大きな「被弾！」表示
 function boHit(){const before=hp;onBeamHit();if(hp>=before)return;
  if(!BO.hitFx){const f=BO.hitFx=boGlow('#ff5a00',1);f.material.depthTest=false;scene.add(f);
@@ -431,6 +425,105 @@ function duUpdate(dt){DU.t+=dt;DU.after-=dt;DU.clock+=dt;const st=DU.who?RB.st:B
  if(st==='move'&&(DU.fired&&DU.after<=0||DU.t>18)){DU.who^=1;DU.t=0;DU.fired=false;
   if(DU.who){RB.t=2.5;toast('赤いロボが攻撃に転じた！')}else{BO.force=true;BO.t=2.5;toast('戦闘機ロボが攻撃に転じた！')}
   tone(100,1500,.3,'square',.12)}}
+// ===== STAGE 3 地上戦ロボ(警察カラー)。車の時は警戒しながら周回、プレイヤーがロボになると接近戦 =====
+const GR={g:null,d:new THREE.Vector3(),h:0,f:new THREE.Vector3(1,0,0),st:'patrol',t:0,a:0,side:1,cd:1,burst:0,bt:0,mcd:0,run:0,vy:0,j:null,ac:0,sv:new THREE.Vector3(),b:[]};
+const grA=new THREE.Vector3(),grB=new THREE.Vector3(),grC=new THREE.Vector3(),grD=new THREE.Vector3(),grE=new THREE.Vector3(),grM=new THREE.Matrix4(),GR_CH=3.2;
+function grBuild(){const g=GR.g=new THREE.Group(),m=new THREE.Group();g.add(m);m.position.y=-GR_CH;GR.m=m;G3.add(g);
+ const M=(c,r=.6,e=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:.35,emissive:e}),blue=M(0x2f4a70),dk=M(0x252a35),gun=M(0x33362f,.4),wh=M(0xcfd2cc),red=M(0xff2a1a,.3,0xaa1000);
+ const add=(p,geo,mt,x,y,z,rx=0,rz=0)=>{const o=new THREE.Mesh(geo,mt);o.position.set(x,y,z);o.rotation.set(rx,0,rz);o.castShadow=true;p.add(o);return o},
+  box=(w,h,d)=>new THREE.BoxGeometry(w,h,d),cyl=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,10),ball=r=>new THREE.SphereGeometry(r,14,10),grp=(p,x,y,z)=>{const o=new THREE.Group();o.position.set(x,y,z);p.add(o);return o};
+ const body=GR.body=grp(m,0,3.1,0);
+ add(body,box(.8,.8,.8),blue,0,0,0);add(body,cyl(.15,.15,.3),gun,0,-.15,.55,Math.PI/2);add(body,box(1.5,1.2,1),dk,0,1.05,0);
+ for(const y of[.45,.65])add(body,new THREE.TorusGeometry(.55,.11,6,16),dk,0,y,0,Math.PI/2);
+ add(body,ball(.45),blue,0,1.95,.1);add(body,box(.5,.14,.2),dk,0,1.95,.46);add(body,ball(.07),red,.08,1.95,.57);add(body,cyl(.14,.2,.5),dk,0,1.6,.4,.7);
+ GR.lamp=[];GR.arm=[];GR.leg=[];
+ for(const s of[-1,1]){
+  add(body,ball(.6),blue,s*1.25,1.55,0);add(body,box(.95,.25,1.05),blue,s*1.25,1.3,0);add(body,cyl(.05,.05,.6),dk,s*1.35,2.25,0);GR.lamp.push(add(body,cyl(.12,.14,.25),red,s*1.35,2.6,0));
+  const a=grp(body,s*1.3,1.25,0),e=grp(a,0,-1,0);add(a,cyl(.22,.22,1),dk,0,-.5,0);add(e,box(.55,.95,.6),blue,0,-.45,0);add(e,box(.4,.4,.45),dk,0,-1.05,0);GR.arm.push({a,e,s});
+  const hip=grp(m,s*.65,3,0),kn=grp(hip,0,-1.35,0);add(hip,ball(.72),blue,s*.12,-.45,0);add(hip,cyl(.25,.25,1.3),dk,0,-.75,0);
+  add(kn,cyl(.34,.55,1.35),blue,0,-.65,0);add(kn,cyl(.45,.49,.18),wh,0,-.6,0);add(kn,box(.8,.35,1.35),blue,0,-1.45,.2);add(kn,box(.9,.18,1.45),dk,0,-1.62,.2);GR.leg.push({hip,kn,s})}
+ // 右手のアサルトライフル(上にドラムマガジン)
+ const r=grp(GR.arm[0].e,0,-1.1,0);r.rotation.x=Math.PI/2;GR.rifle=r;add(r,box(.3,.4,1.8),gun,0,0,.3);add(r,cyl(.09,.09,1.4),gun,0,.05,1.8,Math.PI/2);add(r,cyl(.42,.42,.2),gun,0,.42,.4);add(r,box(.2,.5,.6),gun,0,-.1,-.8);GR.muz=grp(r,0,.05,2.6);
+ // 左腕の盾
+ const cv=document.createElement('canvas');cv.width=128;cv.height=256;const x=cv.getContext('2d');x.fillStyle='#cfcab8';x.fillRect(0,0,128,256);x.strokeStyle='#252a35';x.lineWidth=14;x.strokeRect(0,0,128,256);x.fillStyle='#252a35';x.font='900 84px sans-serif';x.textAlign='center';x.fillText('警',64,112);x.fillText('察',64,210);
+ add(GR.arm[1].e,box(.18,2.1,1.1),dk,.45,-.45,0);add(GR.arm[1].e,new THREE.PlaneGeometry(1,2),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(cv)}),.55,-.45,0).rotation.y=Math.PI/2;
+ for(let i=0;i<20;i++){const o=new THREE.Mesh(box(.18,.18,2.4),new THREE.MeshBasicMaterial({color:0xffc040}));o.visible=false;G3.add(o);GR.b.push({o,v:new THREE.Vector3(),life:0})}}
+// その地点の足場の高さ(建物の屋上なら屋上の高さ)
+function grRoof(d){const i=Math.floor((Math.asin(Math.max(-1,Math.min(1,d.y)))*180/Math.PI+90)/S3GD),j=Math.floor(((Math.atan2(d.z,-d.x)*180/Math.PI+360)%360)/S3GD);let top=0;
+ for(const o of S3G.get(i*512+j)||[]){const b=o.b;if(b&&Math.abs(d.dot(b.X)*SR-b.ox)<o.hx+.8&&Math.abs(d.dot(b.Z)*SR-b.oz)<o.hz+.8)top=Math.max(top,b.y1)}
+ return top||(s3HitV(d,.8)?3:0)}
+function grSpawn(){if(!GR.g)return;s3Local(0,0,grA);let k=0;do{GR.d.copy(grA).add(grB.set(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(45/SR)).normalize()}while(grRoof(GR.d)>0&&++k<60);
+ GR.h=grRoof(GR.d);GR.st='patrol';GR.j=null;GR.vy=0;GR.burst=0;GR.cd=1.5;GR.g.visible=true}
+function grReset(){if(!GR.g)grBuild();for(const q of GR.b){q.life=0;q.o.visible=false}grSpawn()}
+function grJump(to,T,next){const h1=grRoof(to);if(h1>24)return false;GR.j={a:GR.d.clone(),b:to.clone(),h0:GR.h,h1,u:0,T,next};GR.st='jump';noiseBurst(.25,900,.2,'bandpass');return true}
+// 車(自機)の前方a、右方向bの地点(球面上の向き)
+function grSpot(C,F,R,a,b){return new THREE.Vector3().copy(C).multiplyScalar(SR).addScaledVector(F,a).addScaledVector(R,b).normalize()}
+function grRun(to,sp,dt){const f=grD.copy(to).sub(GR.d).projectOnPlane(GR.d),dist=f.length()*SR;if(dist<1)return;f.normalize();
+ for(const a of[0,.5,-.5,1,-1,1.6,-1.6,2.4]){const v=grE.copy(f).applyAxisAngle(GR.d,a),n=grC.copy(GR.d).addScaledVector(v,4.5/SR).normalize(),top=grRoof(n);
+  if(top<=GR.h+1.2){GR.d.addScaledVector(v,Math.min(dist,sp*dt)/SR).normalize();GR.f.lerp(v,Math.min(1,dt*10));GR.run+=dt*Math.min(16,sp*.4);return}
+  if(a===0&&top<=24&&grJump(grC.copy(GR.d).addScaledVector(v,9/SR).normalize(),.7,GR.st==='patrol'||GR.st==='rush'?GR.st:'keep'))return} // 建物は飛び乗って越える
+}
+// プレイヤーから最低 GR_MIN の距離を保つ(建物にめり込まない向きを選んで押し出す)
+const GR_MIN=5,GR_FAR=30; // FAR=普段取る距離
+function grKeepOut(C,F){if(GR.d.distanceTo(C)*SR>=GR_MIN||Math.abs(GR.h-player.position.y)>8)return;
+ const out=GR.d.clone().sub(C).projectOnPlane(C);if(out.lengthSq()<1e-10)out.copy(F).negate();out.normalize();
+ for(const a of[0,.6,-.6,1.2,-1.2,1.9,-1.9,3.14]){const n=C.clone().addScaledVector(out.clone().applyAxisAngle(C,a),GR_MIN/SR).normalize();
+  if(grRoof(n)<=GR.h+1.2){GR.d.copy(n);return}}}
+function grShoot(P,V,dist){const q=GR.b.find(q=>q.life<=0);if(!q)return;G3.worldToLocal(GR.muz.getWorldPosition(q.o.position));
+ const t=dist/110,aim=grA.copy(P).addScaledVector(V,t*.9).add(grB.set(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(3));
+ q.v.subVectors(aim,q.o.position).setLength(110);q.life=1.2;q.o.lookAt(G3.localToWorld(aim));q.o.visible=true;noiseBurst(.07,2200,.22*Math.max(.2,1-dist/90),'bandpass')}
+function grBullets(P,dt){for(const q of GR.b){if(q.life<=0)continue;q.life-=dt;const p=q.o.position,old=grA.copy(p);p.addScaledVector(q.v,dt);
+ const s=grB.subVectors(p,old),u=Math.max(0,Math.min(1,grC.subVectors(P,old).dot(s)/s.lengthSq()));
+ if(old.addScaledVector(s,u).distanceTo(P)<1.8&&!gameOver&&!cpDone){q.life=0;damage(.1);sfxHit(4);flashEl.style.opacity=.35;setTimeout(()=>flashEl.style.opacity=0,70)}
+ else if(s3Wall(p,.1))q.life=0;q.o.visible=q.life>0}}
+function grUpdate(dt){if(!GR.g||GN_E[2].dead>0)return;
+ const fight=MK.on&&MK.tr<=0,C=s3Local(0,0,new THREE.Vector3()),up=C.clone().negate(),P=C.clone().multiplyScalar(SR-player.position.y-3.5),V=BO.cv,spd=V.length();
+ const F=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)).applyQuaternion(S3t.copy(G3.quaternion).invert()).projectOnPlane(C).normalize(),R=new THREE.Vector3().crossVectors(F,up);
+ let dist=GR.d.distanceTo(C)*SR;if(dist>160){GR.d.copy(grSpot(C,F,R,-60,GR.side*30));GR.h=grRoof(GR.d);GR.j=null;GR.st='patrol';dist=67}
+ GR.t-=dt;GR.cd-=dt;GR.mcd-=dt;const lead=grSpot(C,V,up,Math.min(1,dist/45),0),run=Math.max(30,spd*1.15+10);
+ if(!fight){if(GR.st!=='jump'){GR.st='patrol';GR.a+=dt*.9*GR.side;if(GR.t<=0){GR.t=4+Math.random()*4;if(Math.random()<.4)GR.side*=-1}
+   grRun(grSpot(C,F,R,Math.cos(GR.a)*30,Math.sin(GR.a)*30),spd+22,dt)}}
+ else{if(GR.st==='patrol'){GR.st='keep';GR.t=2;GR.ac=2;toast('地上戦ロボが襲ってくる！')}
+  GR.ac-=dt;
+  // 距離を取る位置: プレイヤーの斜め前～横の約30m
+  const ang=GR.side*(.6+.6*Math.sin(performance.now()/1400)),keep=grSpot(C,F,R,Math.cos(ang)*GR_FAR,Math.sin(ang)*GR_FAR);
+  const leave=()=>{GR.st='keep';GR.t=2;GR.ac=5+Math.random()*3};
+  if(GR.st==='keep'){grRun(keep,run,dt);
+   if(GR.t<=0&&GR.st==='keep'){const k=Math.random();GR.side=Math.random()<.5?-1:1;
+    if(GR.ac<=0){GR.st='rush';GR.t=3}
+    else if(k<.45){GR.st='cross';GR.t=4;GR.a=0}
+    else if(!(k<.75&&grJump(grSpot(C,F,R,26,GR.side*20),1.1,'perch')))GR.t=1.5}}
+  else if(GR.st==='rush'){grRun(lead,run,dt);
+   if(GR.st==='rush'&&GR.t<=1.8&&dist<28){GR.st='slide';GR.t=.9;GR.sv.copy(lead).sub(GR.d).projectOnPlane(GR.d).normalize();noiseBurst(.8,1800,.2,'bandpass')}
+   else if(GR.t<=0)leave()}
+  else if(GR.st==='slide'){GR.sv.projectOnPlane(GR.d).normalize();
+   const stop=grRoof(grC.copy(GR.d).addScaledVector(GR.sv,4.5/SR).normalize())>GR.h+1.2;
+   if(!stop){GR.d.addScaledVector(GR.sv,run*1.6*dt/SR).normalize();GR.f.copy(GR.sv)}
+   if(stop||GR.t<=0||GR.d.distanceTo(C)*SR<GR_MIN)leave()}
+  else if(GR.st==='cross'){const to=grSpot(C,F,R,24,(GR.a?-1:1)*GR.side*26);grRun(to,run*1.25,dt);
+   if(!GR.a&&to.distanceTo(GR.d)*SR<6)GR.a=1;else if(GR.t<=0||GR.a&&to.distanceTo(GR.d)*SR<5){GR.st='keep';GR.t=1.5}}
+  else if(GR.st==='perch'){GR.f.copy(C).sub(GR.d).projectOnPlane(GR.d).normalize();if(GR.t<=0&&!grJump(keep,.9,'keep')){GR.st='keep';GR.t=1}}
+  // 近接攻撃は攻撃に踏み込んだ時だけ。当てたらすぐ離脱
+  if((GR.st==='rush'||GR.st==='slide')&&dist<6&&GR.mcd<=0&&Math.abs(GR.h-player.position.y)<4){GR.mcd=3;
+   if(hitInv<=0&&!gameOver&&!cpDone){hitInv=1.2;hits++;hitsEl.textContent=hits;damage(1);sfxZap();flashEl.style.opacity=.7;setTimeout(()=>flashEl.style.opacity=0,90);currentSpeed*=.35;yaw+=(Math.random()<.5?-1:1)*.7}
+   toast('接近戦を受けた！');leave();grJump(grSpot(C,F,R,22,GR.side*20),.8,'keep')}}
+ if(GR.st==='jump'&&GR.j){const j=GR.j;j.u=Math.min(1,j.u+dt/j.T);const old=grA.copy(GR.d);GR.d.copy(j.a).lerp(j.b,j.u).normalize();GR.f.copy(GR.d).sub(old).projectOnPlane(GR.d).normalize();
+  GR.h=j.h0+(j.h1-j.h0)*j.u+(28+Math.abs(j.h1-j.h0)*2)*j.u*(1-j.u);if(j.u>=1){GR.st=fight?j.next:'patrol';GR.t=j.next==='perch'?1:1.4;GR.h=j.h1;GR.vy=0;sfxLand(8)}}
+ else{const top=grRoof(GR.d);if(GR.h>top){GR.vy+=40*dt;GR.h=Math.max(top,GR.h-GR.vy*dt)}else GR.vy=0}
+ grKeepOut(C,F);dist=GR.d.distanceTo(C)*SR;
+ // 向き: 射撃中と警戒中はプレイヤーを見る
+ const toP=grD.copy(C).sub(GR.d).projectOnPlane(GR.d).normalize(),aim=fight&&GR.st!=='slide';
+ const look=aim?toP:GR.f.projectOnPlane(GR.d).normalize(),u=grB.copy(GR.d).negate(),g=GR.g;
+ grM.makeBasis(grC.crossVectors(u,look).normalize(),u,grE.crossVectors(grC,u));g.quaternion.setFromRotationMatrix(grM);g.position.copy(GR.d).multiplyScalar(SR-GR.h-GR_CH);
+ const slide=GR.st==='slide',air=GR.st==='jump',s=slide||air||GR.st==='perch'?0:Math.sin(GR.run);
+ GR.m.position.y=-GR_CH-(slide?1.6:0)+Math.abs(s)*.25;GR.m.rotation.x=slide?-.7:0;GR.body.rotation.x=slide?.35:air?.15:.25;
+ for(const L of GR.leg){L.hip.rotation.x=slide?(L.s<0?-1:.2):air?-.8:s*L.s*.85;L.kn.rotation.x=slide?(L.s<0?.1:1.6):air?1.4:.3+Math.max(0,-s*L.s)*1.1}
+ for(const A of GR.arm){A.a.rotation.set(A.s<0?-.5:-.2+s*.3,0,A.s*.2);A.e.rotation.x=A.s<0?-1.05:-.5}
+ GR.lamp.forEach((l,i)=>l.scale.setScalar(Math.floor(performance.now()/200)%2===i?1.5:1));
+ g.updateMatrixWorld(true);
+ if(fight&&aim&&dist<80&&GR.cd<=0){let see=true;for(let i=1;i<10&&see;i++)see=!s3Wall(grE.copy(g.position).lerp(P,i/10),.3);if(see){GR.burst=GR.st==='cross'?10:5;GR.cd=GR.st==='cross'?1.3:1.8}else GR.cd=.3}
+ GR.bt-=dt;if(!fight)GR.burst=0;if(GR.burst>0&&GR.bt<=0){GR.burst--;GR.bt=.11;grShoot(P,V,dist)}
+ grBullets(P,dt)}
 // ===== 2体目: 赤い人型ロボ。両腕・両脚から一斉発射し、放射状に直進してから弧を描いて集まる =====
 const RB={g:null,p:new THREE.Vector3(),prev:new THREE.Vector3(),st:'move',t:9,k:0,n:0,time:0,arms:[],legs:[],muz:[],glow:[]},rbA=new THREE.Vector3(),rbB=new THREE.Vector3(),rbQ=new THREE.Quaternion();
 function rbBuild(){const g=RB.g=new THREE.Group();g.scale.setScalar(1.6);G3.add(g);
@@ -552,7 +645,7 @@ function boUpdate(dt){
  BO.t-=dt;for(const f of BO.fl)f.scale.setScalar(3.5+Math.random());
  if(DU.who!==0){}else if(BO.st==='move'){BO.core.scale.setScalar(1);if(BO.t<=0&&seen&&(BO.force||BO.ms.every(m=>m.red||m.life<=0))){BO.st='charge';BO.t=1.5;tone(120,700,1.4,'square',.12)}}
  else{BO.core.scale.setScalar(1+(1.5-BO.t)*4);warnEl.style.display='block';if(BO.t<=0){boLaunch();BO.force=false;DU.fired=true;DU.after=6;BO.st='move';BO.t=11}}
- rbUpdate(dt);boHornUpdate(dt);boParts(dt);BO.boomT=Math.max(0,(BO.boomT||0)-dt);
+ rbUpdate(dt);grUpdate(dt);boHornUpdate(dt);boParts(dt);BO.boomT=Math.max(0,(BO.boomT||0)-dt);
  for(const m of BO.ms){
   if(m.fuse>0&&m.life>0&&(m.fuse-=dt)<=0)boBoom(m);
   if(m.life>0){m.life-=dt;m.age+=dt;bA.subVectors(bCar,m.p);const d=bA.length();bA.divideScalar(d||1);
@@ -2412,7 +2505,7 @@ function csEnd(){if(CS.rev){scene.remove(CS.g);CS.bolts.forEach(l=>l.geometry.di
 document.addEventListener('mousedown',()=>{if(CS&&CS.real>.5)CS.t=CS.rev?0:CS_LEN});
 // ===== STAGE 3 第3段階: 射撃(左クリック)、武器切り替え(右クリック)、敵のHP =====
 const GN={w:0,cd:0,fire:false,spin:0,tg:null,g:null,fx:[],aimY:0,aimP:0},GN_W=[{n:'キャノン',cd:.8,dmg:60},{n:'ショットガン',cd:.7,dmg:35},{n:'マシンガン',cd:.09,dmg:6}],
- GN_E=[{n:'戦闘機ロボ',o:()=>BO.g,max:900,hp:900,dead:0},{n:'赤ロボ',o:()=>RB.g,max:900,hp:900,dead:0}],
+ GN_E=[{n:'戦闘機ロボ',o:()=>BO.g,max:900,hp:900,dead:0},{n:'赤ロボ',o:()=>RB.g,max:900,hp:900,dead:0},{n:'地上戦ロボ',o:()=>GR.g,max:240,hp:240,dead:0}],
  gnCam=new THREE.PerspectiveCamera(),_g1=new THREE.Vector3(),_g2=new THREE.Vector3(),_g3=new THREE.Vector3(),_gz=new THREE.Vector3(0,0,-1);
 function gnBuild(){const div=css=>{const e=document.createElement('div');e.style.cssText='position:fixed;z-index:6;pointer-events:none;display:none;'+css;document.body.appendChild(e);return e};
  GN.ret=div('border:3px solid rgba(120,255,220,.75);border-radius:50%;transform:translate(-50%,-50%)');
@@ -2462,9 +2555,10 @@ function gnShoot(muz,aim){const w=GN.w,W=GN_W[w],dir=aim.clone().sub(muz).normal
  if(w===1){GN.cone.t=.12;GN.cone.o.position.copy(muz);GN.cone.o.quaternion.setFromUnitVectors(_g2.set(0,0,1),dir);
   for(let i=0;i<8;i++)gnTracer(muz,_g1.copy(dir).add(_g2.set(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(.6)).normalize().multiplyScalar(30).add(muz),.12);
   let n=0;for(const m of BO.ms){if(m.life<=0)continue;G3.localToWorld(_g1.copy(m.p)).sub(muz);if(_g1.length()<40&&_g1.angleTo(dir)<.35){boBoom(m);n++}} // 円すい内のミサイルを撃墜
+  const e=GN_E[2];if(e.dead<=0&&e.o()){const p=e.o().getWorldPosition(new THREE.Vector3()),v=p.clone().sub(muz);if(v.length()<45&&v.angleTo(dir)<.4&&gnSee(muz,p))gnDamage(e,e.hp)} // 地上戦ロボはショットガン一撃
   sfxShotgun()}
  else{gnTracer(muz,aim,w?.12:.45);if(w)sfxMachineGun();else sfxCannon()}
- if(GN.tg&&(w!==1||dist<40))gnDamage(GN.tg,W.dmg)}
+ if(GN.tg&&GN.tg.dead<=0&&(w!==1||dist<40))gnDamage(GN.tg,W.dmg)}
 function gnReload(){const u=GN.cd>0&&GN.w<2?1-GN.cd/GN_W[GN.w].cd:1,ph=Math.floor(u*4);
  if(GN.w===0){const open=u<1?Math.sin(Math.min(1,u*1.1)*Math.PI):0,load=Math.max(0,Math.min(1,(u-.35)/.45));
   GN.breech.position.set(0,.45,.2+open*.9);GN.shell.visible=u>.3&&u<.85;GN.shell.position.set(.9*(1-load),.6*(1-load),.9-load*.8);GN.models[0].position.z=u<.25?(1-u*4)*.7:0}
@@ -2477,7 +2571,7 @@ function gunUpdate(dt){
  if(GN.cone){GN.cone.t-=dt;GN.cone.o.visible=GN.cone.t>0}
  if(STAGE!==3||!started||gameOver){gnHide();return}
  // 撃破中の敵: 姿を消して攻撃を止め、もう一方に順番を回す。20秒後に復活
- GN_E.forEach((e,i)=>{if(e.dead<=0)return;if(locked)e.dead-=dt;const o=e.o();if(!o)return;const b=i?RB:BO;b.st='move';b.t=Math.max(b.t,5);DU.who=1-i;o.visible=false;
+ GN_E.forEach((e,i)=>{if(e.dead<=0)return;if(locked)e.dead-=dt;const o=e.o();if(!o)return;if(i===2){o.visible=false;for(const q of GR.b){q.life=0;q.o.visible=false}if(e.dead<=0){e.hp=e.max;grSpawn();toast(e.n+'が復活した！')}return}const b=i?RB:BO;b.st='move';b.t=Math.max(b.t,5);DU.who=1-i;o.visible=false;
   if(e.dead<=0){e.hp=e.max;o.visible=true;toast(e.n+'が復活した！')}});
  if(!locked&&MK.on&&MK.tr<=0){gnHide();GN.fire=false;return}
   if(!MK.on||MK.tr>0){gnArms(false);gnHide();if(GN.g)GN.g.visible=false;GN.aimY=GN.aimP=0;GN.fire=false;GN.spin=0;if(MK.g)MK.g.rotation.y=0;return}
